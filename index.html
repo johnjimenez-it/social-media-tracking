@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Florida Universities Social Media Analytics</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --card-bg: rgba(255, 255, 255, 0.8);
+            --container-bg: rgba(255, 255, 255, 0.95);
+            --text-primary: #1a202c;
+            --text-secondary: #4a5568;
+            --accent-color: #3498db;
+            --accent-hover: #2980b9;
+            --border-color: #e2e8f0;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            --filter-bg: rgba(248, 249, 250, 0.8);
+            --header-bg: linear-gradient(135deg, #1f77b4 0%, #2c3e50 100%);
+            --header-text: #ffffff;
+            --table-header-bg: #3498db;
+            --table-row-hover: #f8f9fa;
+            --table-border: #e9ecef;
+            --input-bg: #ffffff;
+            --success-color: #2ecc71;
+            --danger-color: #e74c3c;
+        }
+
+        [data-theme="dark"] {
+            --bg-gradient: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+            --card-bg: rgba(45, 55, 72, 0.8);
+            --container-bg: rgba(26, 32, 44, 0.95);
+            --text-primary: #f7fafc;
+            --text-secondary: #a0aec0;
+            --accent-color: #63b3ed;
+            --accent-hover: #4299e1;
+            --border-color: #4a5568;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            --filter-bg: rgba(45, 55, 72, 0.8);
+            --header-bg: linear-gradient(135deg, #2c5282 0%, #1a202c 100%);
+            --header-text: #ffffff;
+            --table-header-bg: #2b6cb0;
+            --table-row-hover: #2d3748;
+            --table-border: #4a5568;
+            --input-bg: #2d3748;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-primary);
+            transition: background 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: var(--container-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: background 0.3s;
+        }
+
+        header {
+            background: var(--header-bg);
+            color: var(--header-text);
+            padding: 60px 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        header p {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+
+        .header-controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px);
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        /* Presentation Mode Styles */
+        body.presentation-mode .filters {
+            display: none;
+        }
+        
+        body.presentation-mode .container {
+            max-width: 100%;
+            border-radius: 0;
+            margin: 0;
+            box-shadow: none;
+        }
+
+        body.presentation-mode header {
+            padding: 30px;
+        }
+        
+        body.presentation-mode header h1 {
+            font-size: 2.5rem;
+        }
+
+        .filters {
+            background: var(--filter-bg);
+            padding: 30px 40px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Modern Custom Select Styling */
+        .custom-select-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .custom-select-trigger {
+            padding: 12px 16px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .custom-select-trigger:hover {
+            border-color: var(--accent-color);
+        }
+
+        .custom-select-trigger::after {
+            content: '▼';
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            transition: transform 0.3s;
+        }
+
+        .custom-select-container.open .custom-select-trigger::after {
+            transform: rotate(180deg);
+        }
+
+        .custom-options {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-top: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.3s;
+        }
+
+        .custom-select-container.open .custom-options {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-actions {
+            display: flex;
+            gap: 10px;
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(0,0,0,0.02);
+        }
+
+        .dropdown-actions button {
+            flex: 1;
+            padding: 6px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--card-bg);
+            cursor: pointer;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+
+        .dropdown-actions button:hover {
+            background: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+        }
+
+        .custom-option {
+            padding: 10px 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.2s;
+            color: var(--text-primary);
+        }
+
+        .custom-option:hover {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        .custom-option.selected {
+            background: rgba(52, 152, 219, 0.1);
+            font-weight: 600;
+        }
+        
+        [data-theme="dark"] .custom-option.selected {
+            background: rgba(99, 179, 237, 0.2);
+        }
+
+        .custom-option input[type="checkbox"] {
+            accent-color: var(--accent-color);
+            width: 16px;
+            height: 16px;
+        }
+
+        .btn-apply {
+            padding: 14px 32px;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 6px rgba(52, 152, 219, 0.3);
+            margin-top: 26px; /* Align with inputs */
+        }
+
+        .btn-apply:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(52, 152, 219, 0.4);
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 24px;
+            padding: 40px;
+            background: var(--bg-gradient);
+            background-size: 200% 200%;
+        }
+
+        .metric-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(5px);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            border-left: 5px solid var(--accent-color);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+
+        .metric-card h3 {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+        }
+
+        .metric-card .value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            background: linear-gradient(135deg, var(--accent-color), #8e44ad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 60px;
+        }
+
+        .section-title {
+            font-size: 2rem;
+            color: var(--text-primary);
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--accent-color);
+            display: inline-block;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(550px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .chart-container {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        .chart-title {
+            font-size: 1.3rem;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .top3-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .top3-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .top3-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            transform: rotate(30deg);
+            pointer-events: none;
+        }
+
+        .top3-card h3 {
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            border-bottom: 2px solid rgba(255,255,255,0.3);
+            padding-bottom: 10px;
+        }
+
+        .top3-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(5px);
+            border-radius: 12px;
+            transition: transform 0.2s;
+        }
+
+        .top3-item:hover {
+            transform: scale(1.02);
+            background: rgba(255,255,255,0.25);
+        }
+
+        .top3-rank {
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: #ffd700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            margin-right: 15px;
+        }
+
+        .top3-name {
+            flex-grow: 1;
+            font-weight: 600;
+        }
+
+        .top3-val {
+            font-weight: 700;
+            background: rgba(0,0,0,0.2);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 20px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+
+        th, td {
+            padding: 18px 24px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: var(--table-header-bg);
+            color: white;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        td {
+            color: var(--text-primary);
+        }
+
+        tr:hover td {
+            background: var(--table-row-hover);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .insights {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            color: #2c3e50;
+            padding: 40px;
+            border-radius: 24px;
+            margin-top: 40px;
+            box-shadow: 0 10px 30px rgba(255, 154, 158, 0.3);
+        }
+
+        [data-theme="dark"] .insights {
+            background: linear-gradient(135deg, #4a1c40 0%, #2d1b36 100%);
+            color: white;
+            box-shadow: none;
+        }
+
+        .insights h2 {
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+
+        .insights ul {
+            list-style: none;
+        }
+
+        .insights li {
+            padding: 16px;
+            margin-bottom: 12px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 12px;
+            display: flex;
+            align-items: start;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        [data-theme="dark"] .insights li {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 80px;
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 40px 20px;
+            }
+
+            header h1 {
+                font-size: 2.2rem;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filters {
+                flex-direction: column;
+                padding: 20px;
+            }
+
+            .filter-group {
+                width: 100%;
+            }
+            
+            .btn-apply {
+                width: 100%;
+            }
+        }
+
+        .tabs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--border-color);
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .tab {
+            padding: 15px 30px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            border-bottom: 4px solid transparent;
+            transition: all 0.3s;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            color: var(--accent-color);
+            background: rgba(0,0,0,0.02);
+        }
+
+        .tab.active {
+            color: var(--accent-color);
+            border-bottom-color: var(--accent-color);
+            font-weight: 700;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-controls">
+                <button class="icon-btn" onclick="togglePresentationMode()" title="Presentation Mode">
+                    📺
+                </button>
+                <button class="icon-btn theme-toggle" onclick="toggleTheme()" title="Toggle Dark Mode">
+                    🌙
+                </button>
+            </div>
+            <h1>📊 Florida Universities Social Media Analytics</h1>
+            <p>Mid-Term Progress Report & Strategic Analysis</p>
+        </header>
+
+        <div class="filters">
+            <!-- Platforms Custom Dropdown -->
+            <div class="filter-group">
+                <label>Platforms</label>
+                <div class="custom-select-container" id="platformDropdown">
+                    <div class="custom-select-trigger" onclick="toggleDropdown('platformDropdown')">
+                        Selected Platforms (3)
+                    </div>
+                    <div class="custom-options">
+                        <label class="custom-option selected">
+                            <input type="checkbox" value="instagram" checked onchange="updateTrigger('platformDropdown')"> Instagram
+                        </label>
+                        <label class="custom-option selected">
+                            <input type="checkbox" value="facebook" checked onchange="updateTrigger('platformDropdown')"> Facebook
+                        </label>
+                        <label class="custom-option selected">
+                            <input type="checkbox" value="linkedin" checked onchange="updateTrigger('platformDropdown')"> LinkedIn
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Universities Custom Dropdown -->
+            <div class="filter-group">
+                <label>Universities</label>
+                <div class="custom-select-container" id="universityDropdown">
+                    <div class="custom-select-trigger" onclick="toggleDropdown('universityDropdown')">
+                        Select Universities
+                    </div>
+                    <div class="custom-options" id="universityOptions">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weeks Custom Dropdown -->
+            <div class="filter-group">
+                <label>Weeks</label>
+                <div class="custom-select-container" id="weekDropdown">
+                    <div class="custom-select-trigger" onclick="toggleDropdown('weekDropdown')">
+                        Select Weeks
+                    </div>
+                    <div class="custom-options" id="weekOptions">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-group" style="flex: 0;">
+                <button class="btn-apply" onclick="applyFilters()">
+                    Apply Filters
+                </button>
+            </div>
+        </div>
+
+        <div id="loading" class="loading">Loading data...</div>
+
+        <div id="dashboard" style="display: none;">
+            <div class="metrics" id="metrics">
+                <!-- Populated by JavaScript -->
+            </div>
+
+            <div class="content">
+                <div class="section">
+                    <h2 class="section-title">🏆 Top 3 Rankings</h2>
+                    <div class="top3-grid" id="top3Grid">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">📊 Growth Trends & Analysis</h2>
+                    <div class="tabs">
+                        <button class="tab active" onclick="switchTab('growth')">Growth Trends</button>
+                        <button class="tab" onclick="switchTab('comparison')">Comparisons</button>
+                        <button class="tab" onclick="switchTab('engagement')">Engagement</button>
+                    </div>
+                    <div id="growthTab" class="tab-content active">
+                        <div class="charts-grid" id="growthCharts">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+                    <div id="comparisonTab" class="tab-content">
+                        <div class="charts-grid" id="comparisonCharts">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+                    <div id="engagementTab" class="tab-content">
+                        <div class="charts-grid" id="engagementCharts">
+                            <!-- Populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h2 class="section-title">📋 Detailed Comparison</h2>
+                    <div style="overflow-x: auto;">
+                        <table id="comparisonTable">
+                            <!-- Populated by JavaScript -->
+                        </table>
+                    </div>
+                </div>
+
+                <div class="insights">
+                    <h2>💡 Key Insights & Recommendations</h2>
+                    <ul id="insightsList">
+                        <!-- Populated by JavaScript -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Presentation Mode Toggle
+        function togglePresentationMode() {
+            document.body.classList.toggle('presentation-mode');
+        }
+
+        // Theme toggle logic
+        function toggleTheme() {
+            const body = document.body;
+            const button = document.querySelector('.theme-toggle');
+            const isDark = body.getAttribute('data-theme') === 'dark';
+            
+            if (isDark) {
+                body.removeAttribute('data-theme');
+                button.textContent = '🌙';
+                localStorage.setItem('theme', 'light');
+                updateChartsTheme('light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                button.textContent = '☀️';
+                localStorage.setItem('theme', 'dark');
+                updateChartsTheme('dark');
+            }
+        }
+
+        // Check for saved theme preference
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            document.body.setAttribute('data-theme', 'dark');
+            document.querySelector('.theme-toggle').textContent = '☀️';
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches && !savedTheme) {
+            document.body.setAttribute('data-theme', 'dark');
+            document.querySelector('.theme-toggle').textContent = '☀️';
+        }
+
+        // Function to update chart colors based on theme
+        function updateChartsTheme(theme) {
+            const textColor = theme === 'dark' ? '#f7fafc' : '#2c3e50';
+            const gridColor = theme === 'dark' ? '#4a5568' : '#e2e8f0';
+            
+            Chart.defaults.color = textColor;
+            Chart.defaults.borderColor = gridColor;
+            
+            // Update all existing charts
+            if (typeof charts !== 'undefined') {
+                Object.values(charts).forEach(chart => {
+                    if (chart && chart.options) {
+                        chart.options.scales.x.grid.color = gridColor;
+                        chart.options.scales.y.grid.color = gridColor;
+                        chart.options.scales.x.ticks.color = textColor;
+                        chart.options.scales.y.ticks.color = textColor;
+                        chart.options.plugins.legend.labels.color = textColor;
+                        chart.update();
+                    }
+                });
+            }
+        }
+
+        // Initialize chart defaults based on current theme
+        const initialTheme = document.body.getAttribute('data-theme') || 'light';
+        const initialTextColor = initialTheme === 'dark' ? '#f7fafc' : '#2c3e50';
+        const initialGridColor = initialTheme === 'dark' ? '#4a5568' : '#e2e8f0';
+        
+        Chart.defaults.font.family = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+        Chart.defaults.color = initialTextColor;
+        Chart.defaults.borderColor = initialGridColor;
+
+        // Dropdown logic
+        function toggleDropdown(id) {
+            // Close other dropdowns first
+            document.querySelectorAll('.custom-select-container.open').forEach(el => {
+                if (el.id !== id) el.classList.remove('open');
+            });
+            document.getElementById(id).classList.toggle('open');
+        }
+
+        // Close dropdowns when clicking outside
+        window.addEventListener('click', function(e) {
+            if (!e.target.closest('.custom-select-container')) {
+                document.querySelectorAll('.custom-select-container.open').forEach(el => {
+                    el.classList.remove('open');
+                });
+            }
+        });
+
+        function updateTrigger(id) {
+            const container = document.getElementById(id);
+            const checkboxes = container.querySelectorAll('input[type="checkbox"]:checked');
+            const trigger = container.querySelector('.custom-select-trigger');
+            
+            if (checkboxes.length === 0) {
+                trigger.textContent = 'None Selected';
+            } else if (checkboxes.length === container.querySelectorAll('input[type="checkbox"]').length) {
+                trigger.textContent = 'All Selected';
+            } else {
+                trigger.textContent = `${checkboxes.length} Selected`;
+            }
+
+            // Update selected class on parents
+            container.querySelectorAll('.custom-option').forEach(opt => {
+                if (opt.querySelector('input').checked) {
+                    opt.classList.add('selected');
+                } else {
+                    opt.classList.remove('selected');
+                }
+            });
+        }
+
+        // Select/Deselect All logic
+        function selectAll(id, select) {
+            const container = document.getElementById(id);
+            const checkboxes = container.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(cb => {
+                cb.checked = select;
+            });
+            updateTrigger(id);
+        }
+    </script>
+</body>
+</html>
